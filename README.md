@@ -1,17 +1,49 @@
+# Harbor Viewer 4.1.2 · 舰绘
 
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
- "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html>
-  <head>
-    <title>503 Backend.max_conn reached</title>
-  </head>
-  <body>
-    <h1>Error 503 Backend.max_conn reached</h1>
-    <p>Backend.max_conn reached</p>
-    <h3>Error 54113</h3>
-    <p>Details: cache-bur-kbur8200172-BUR 1798354500 4040790151</p>
-    <hr>
-    <p>Varnish cache server</p>
-  </body>
-</html>
+Harbor Viewer 是一个本地运行的 Windows 舰船模型与涂装预览工具。它可以读取你电脑上已安装游戏中的舰船模型和 DDS 材质，在三维视口中预览原版外观，也可以用 PSD 编辑涂装并通过 2D 画布定位贴图。
+
+## 这个版本能做什么
+
+- **三维材质预览**：读取本地游戏资源或用户导入的 PnFMods ZIP，显示模型、贴图和各挂点设备。
+- **检查不同贴图通道**：在「材质与照明」中切换材质、原色、法线和线框视图；保留港口近似光照，可以自动检索发光效果，在预览界面中展示动态光效。
+- **2D 涂装定位**：可选开启 2D 画布，查看底色图集，并在三维表面与 UV 坐标之间联动。
+- **PSD 涂装工程**：从当前舰船创建工程，编辑底色及按需生成的辅助通道，再刷新整舰预览、组装成品。
+
+## 下载后怎么运行
+
+从 Releases 下载 `Harbor-Viewer-4.1.2-portable.zip`，先完整解压到单独的文件夹，再双击 `Harbor-Viewer-4.1.2.exe`。不要只把 EXE 从压缩包中拖出来运行；程序需要同目录的配置文件和 `webview2` 文件夹。
+
+运行环境：Windows 10/11 x64、支持 WebGL 2 的显卡与驱动、Microsoft Edge WebView2 Runtime。便携包附带 SDK 的托管组件，不代替系统上的 WebView2 Runtime。若运行时缺失，可从 [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) 官方页面安装；程序也会在可用时尝试使用本机 Edge 打开界面。
+
+### 第一次打开
+
+程序默认在本机 `C:\games\Korabli` 查找游戏。启动后会自动从已识别的游戏资源中载入原版蒙大拿，资源代号为 `ASB017_Montana_1945`。不需要事先导入涂装包。
+
+如果游戏装在其他位置：
+
+1. 打开右上角「游戏舰库」。
+2. 选择游戏的数字版本文件夹，例如 `D:\Games\Korabli\bin\1234567`，其中应包含 `idx` 文件夹。可以点「选择文件夹」，也可以粘贴完整路径。
+3. 点击「扫描模型」，然后从列表中选择舰船。
+
+程序只读取游戏目录，不会把涂装写回游戏。不能自动载入蒙大拿时，界面会保留导入入口，也可以按提示重新选择模型版本目录。
+
+### 通过harbor创建涂装工程  
+
+1. 打开右上角「游戏舰库」，选择需要创作的舰船。  
+2. 点击右上角「涂装工程」。新建涂装文件夹。  
+3. 在创建文件夹目录下找到「PS」，里面是可编辑的PSD文件。  
+4. 使用PS或者其他工具编辑PSD文件，完成后点击「刷新预览」，即可预览涂装效果。  
+5. 确认无误之后，点击「组装」，将改动完成的PSD文件组装成可以一键安装到res_mods文件夹的涂装文件。    
+
+
+### 涂装工程放在哪里
+
+打开「涂装工程」，在「工程文件夹」处选择自己的目录，再命名并创建工程。新工程会创建在该目录下；下次打开同一目录，就能看到已有工程。切换目录不会移动或删除此前的工程，成品与工程文件都由你自己保管。
+
+使用 PSD 编辑功能需要本机安装 Photoshop。长边超过 4K 的 DDS 默认以预览精度载入；「精细贴图」可切换最高 4K，不会改变导出的原始文件。
+
+## 许可、素材与隐私
+
+项目代码以 **GNU General Public License v3.0 or later（GPL-3.0-or-later）** 发布，完整条款见 [LICENSE](LICENSE)。第三方组件保留各自许可，详见 [THIRD_PARTY.md](THIRD_PARTY.md)。GPL 不会把游戏资产、商标或其他第三方权利一并授予你；`gameparams-*.json` 兼容数据也不声称受项目代码的 GPL 覆盖。分发或再使用前，请自行确认所在地法律及相关协议。
+
+程序默认只监听 `127.0.0.1` 的临时端口，用于同机界面和本地后端通信；不提供云服务，不要求账号，也不会上传模型、贴图或工程。原生窗口模式使用程序目录下的 `Harbor-WebView2/` 保存 WebView2 数据，涂装工程写入你选择的文件夹。删除这些本地数据前请确认其中没有需要保留的工程。
