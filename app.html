@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>舰绘 4.1.2 · Korabli 涂装工作室</title><link rel="icon" href="data:,"><style>/*CSS*/</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V5q0-1 1-1h6l2 3h7q2 0 2 2v2M4 20h15l3-9H6l-3 8z"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V8q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></symbol>
+<symbol id="i-ship" viewBox="0 0 24 24"><path d="M5 17 2 11l10-3 10 3-3 6M5 10V5h14v5M10 5V2h4v3M12 8v8M2 20q3 2 5 0t5 0 5 0 5 0"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M8 3v18M16 3v18M3 8h18M3 16h18M3 3h18v18H3Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+</defs></svg>
+<header><div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M2 17 20 11l18 6-9 13-9 4-9-4z" fill="#6de3d2"/><path d="M7 18.5 19 15l1 15-6-3z" fill="#132931"/><path d="M10 12V7h7V3h6v4h7v5l-10-3z" fill="#6de3d2"/><path d="M6 33q4-2 8 0t7 1 7-1 6 0" stroke="#6de3d2" stroke-width="2"/></svg><span>舰绘<small>KORABLI STUDIO 4.1.2</small></span></div>
+<nav><span id="viewTab" class="nav-current" data-i="cube">三维预览</span><label class="atlas-option" id="atlasOption" title="可选：显示 2D 涂装底色画布，点击 3D 表面联动定位；默认关闭，不加载贴图"><input type="checkbox" id="atlasToggle" autocomplete="off"><i data-i="grid"></i><span>2D 画布</span></label></nav>
+<div class="spacer"></div><button id="library" data-i="ship">游戏舰库</button><button id="open" data-i="folder">导入 ZIP</button><button id="projectBtn" class="primary" data-i="layers">涂装工程</button><button id="quickRefresh" class="primary" data-i="reset" title="读取工程中保存的 PSD，保留当前视角和图纸定位" hidden>刷新预览</button><input hidden id="zip" type="file" accept=".zip"></header>
+<main id="preview">
+<section id="stage">
+<div id="viewport"></div>
+<div class="overlay topleft"><div class="kicker" id="shipcode">3D VIEWPORT</div><h1 id="vessel">等待载入模型</h1><div id="assetName" class="muted"></div></div>
+<div class="overlay topright"><button id="save" data-i="camera">保存视图</button><button id="reset" data-i="reset" title="重置视角与光照"></button></div>
+<div id="compass" class="overlay"><svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="#bce3ee44" stroke-dasharray="1 4"/><g id="needle"><path d="m35 10 6 24-6-3-6 3z" fill="#72e5d6"/><path d="m35 59 6-24-6 3-6-3z" fill="#95a7ba"/><circle cx="35" cy="34" r="2" fill="white"/></g></svg><small>舰艏方向</small></div>
+<div class="overlay docking"><div id="cameraBar" class="seg"><button data-cam="home" class="active">全舰</button><button data-cam="port">左舷</button><button data-cam="star">右舷</button><button data-cam="bow" title="低角度斜看舰艏">斜前</button><button data-cam="deck">俯视</button><button data-cam="extra" id="extraBtn">附加模型</button></div></div>
+<div class="overlay msg" id="loading" hidden><div class="spinner"></div><span id="progress"></span></div>
+<div class="overlay msg" id="empty" hidden><h2>导入你的第一艘战舰</h2><p>将含 .geometry 和 .visual 的 ZIP 拖到这里<br>也可从游戏舰库中选择舰体。</p><button class="primary" id="firstOpen" data-i="folder">选择压缩包</button></div>
+<footer><span><span class="pick-hint">十字准星 · 单击表面定位底色　</span>拖动旋转　滚轮缩放　右键平移　双击聚焦<span class="browse-hint">　开启 2D 画布可精确定位</span></span><div class="spacer"></div><span id="tris"></span></footer>
+</section>
+<section id="paintPane" aria-label="涂装 2D 画布" hidden>
+<div class="paint-head">
+<div class="paint-title"><i data-i="grid"></i>涂装画布<span class="paint-badge">2D · 原尺寸</span></div>
+<span id="atlasCount" class="micro"></span><div class="spacer"></div>
+<span id="atlasCoords" class="micro atlas-coords"></span>
+<button id="atlasFit" class="text" data-i="reset" title="显示整张贴图（也可以双击画布）">适合画布</button>
+<button id="atlasPng" class="text" data-i="down" title="按 DDS 顶层贴图的原始分辨率导出 PNG">导出原尺寸 PNG</button>
+<button id="atlasHide" class="text" title="关闭 2D 画布并释放贴图；需要时重新勾选「2D 画布」">关闭 2D 画布</button>
+</div>
+<div class="paint-body">
+<div id="atlasWrap"><canvas id="atlasCanvas" width="64" height="64" aria-label="涂装底色 2D 画布"></canvas><div id="atlasMsg" class="atlas-msg" hidden></div></div>
+<div class="paint-side">
+<label for="atlasPick">底色贴图</label>
+<select id="atlasPick" disabled></select>
+<div id="atlasMeta" class="micro"></div>
+<div id="atlasHit" class="atlas-hit"></div>
+<div id="atlasList" class="atlas-list" hidden></div>
+</div>
+</div>
+</section>
+<aside>
+<section id="psTools" hidden>
+ <div class="title"><i data-i="layers"></i>工程图纸<span class="spacer"></span><span id="psGroup"></span></div>
+ <div id="psActions" role="group" aria-label="关联的 PSD 文件"></div>
+ <button id="connectProject" class="full" hidden>创建或载入工程以访问 PSD</button>
+ <div id="psStatus" role="status"></div>
+</section>
+<section><div class="title"><i data-i="layers"></i>模型图层<span class="spacer"></span><button class="text" id="all">全部显示</button></div>
+<div id="layers"></div><div class="row"><span>地面网格</span><input type="checkbox" checked id="grid"></div></section>
+<section><div class="title"><i data-i="sun"></i>材质与照明<span class="spacer"></span><button id="reverseLight" class="text" title="主光方位旋转 180°，再次点击还原">反转光向</button></div>
+<div id="modes" class="seg"><button class="active" data-mode="0">材质</button><button data-mode="1">原色</button><button data-mode="2">法线</button><button data-mode="3">线框</button></div>
+<div class="field"><label for="shading">渲染方式</label><select id="shading"><option>港口模拟</option><option>经典预览</option></select></div>
+<div class="field"><label for="env">灯光预设</label><select id="env"><option>船坞白昼</option><option>夕照</option><option>深夜</option><option>柔光棚</option></select></div>
+<div class="row"><label for="detail" title="切换时重新加载当前舰船。仅影响预览，导出使用原始文件。">精细贴图 <span class="num">最高 4K</span></label><input id="detail" type="checkbox"></div>
+<div id="emissionTools" hidden>
+<div class="row"><label for="emission">材质自发光</label><input type="checkbox" checked id="emission"></div>
+<div class="row"><label for="bloom">发光光晕</label><input type="checkbox" checked id="bloom"></div>
+<div class="row" id="animRow" hidden><label for="playMask">播放动态遮罩</label><input type="checkbox" id="playMask"></div>
+</div>
+<div id="ranges"></div><div class="micro" id="lightingInfo">港口的明暗和反射为近似模拟。灯光调整仅影响预览。</div></section>
+<section><div class="title"><i data-i="cube"></i>资源信息</div><div id="info" class="micro"></div>
+<details id="report"><summary>读取详情</summary><pre id="reportText"></pre></details>
+</section>
+</aside>
+</main>
+<dialog id="ships" style="max-height:94vh;overflow:auto"><div class="title"><h2>游戏舰库</h2><span class="spacer"></span><button id="close" aria-label="关闭">✕</button></div>
+<label for="modelDir">模型版本文件夹</label><input id="modelDir" type="text" placeholder="C:\games\Korabli\bin\数字版本号"><div class="pair" style="margin:10px 0"><button id="chooseDir">选择文件夹</button><button class="primary" id="scanDir">扫描模型</button></div><p id="version" class="micro">正在读取游戏索引…</p><input id="search" type="text" placeholder="搜索舰名或代号，如 Michelangelo、里约热内卢、ZSB011"><div id="matches"></div><p class="micro">向下滚动查看更多舰船。炮塔和外设按舰船挂点与本机资源装配。</p></dialog>
+<dialog id="paintProject" aria-labelledby="projectTitle">
+ <div class="title"><div><div class="kicker">HARBOR　/　4.1.2</div><h2 id="projectTitle">涂装工程</h2></div><span class="spacer"></span><button id="projectClose" aria-label="关闭工程面板">✕</button></div>
+ <div class="row"><label for="paintDir">工程文件夹</label><button id="defaultPaintDir" class="text">恢复默认位置</button></div>
+ <div class="pair folder-picker">
+  <textarea id="paintDir" rows="1" autocomplete="off" spellcheck="false" placeholder="粘贴文件夹路径，按回车应用" aria-describedby="dirHint"></textarea>
+  <button id="applyPaintDir" hidden>应用</button>
+  <button id="choosePaintDir" data-i="folder">选择文件夹</button>
+ </div>
+ <div class="micro" id="dirHint">新工程会在此处创建独立子文件夹。下方列出此处已有的工程。</div>
+ <div class="pair"><select id="recent" aria-label="此文件夹中的工程"></select><button id="reopen">载入工程</button></div>
+ <section class="paint-card">
+  <strong id="projectShip"></strong><div id="projectKind" class="micro"></div>
+  <div id="createForm">
+   <label for="paintName">新工程名称</label><input type="text" id="paintName" maxlength="50">
+   <div class="row"><label for="fullPSD">同时生成 AO、MG、N 的 PSD</label><input id="fullPSD" type="checkbox"></div>
+   <button class="primary full" id="createPaint">从当前整舰创建工程</button>
+   <div class="micro">默认生成全舰底色 PSD，辅助通道可按需展开。原尺寸工程可能占用数 GB，请预留空间。</div>
+  </div>
+  <div id="editForm" hidden>
+   <div id="activeLocation" class="micro"></div>
+   <label for="paintMap">01　选择底色图集 · 可先在三维视口单击定位</label>
+   <select id="paintMap"></select>
+   <div id="channelBar" class="seg"></div>
+   <div class="micro" id="channelHelp"></div><div id="paintFile"></div>
+   <div class="pair"><button id="launchPS" class="primary">编辑 PSD</button><button id="openProject">工程目录</button></div>
+   <p class="micro">用 Photoshop 编辑，保留原尺寸、RGB 8 位和不透明背景。启用「最大限度兼容」，Ctrl+S 保存后回到这里。</p>
+   <label>02　读取本次工程内所有已修改的 PSD</label>
+   <div class="pair"><button id="reloadPaint">刷新整舰预览</button><button id="buildPaint" class="primary">组装涂装</button></div>
+   <div id="paintPolicy" class="micro"></div>
+  </div>
+ </section>
+ <div id="projectStatus" role="status"></div>
+ <progress id="paintProgress" hidden></progress>
+ <div class="pair"><button id="openBuild" hidden>打开最近成品</button><button id="showShip" hidden>返回三维预览</button></div>
+</dialog>
+<div id="toast" hidden></div>
+<!--BUNDLE--></body></html>

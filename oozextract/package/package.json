@@ -1,0 +1,21 @@
+{
+  "name": "oozextract",
+  "type": "module",
+  "description": "Open source Kraken / Mermaid / Selkie / Leviathan / LZNA / Bitknit decompressor",
+  "version": "0.5.4",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lvlvllvlvllvlvl/oozextract"
+  },
+  "files": [
+    "oozextract_bg.wasm",
+    "oozextract.js",
+    "oozextract.d.ts"
+  ],
+  "main": "oozextract.js",
+  "types": "oozextract.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
